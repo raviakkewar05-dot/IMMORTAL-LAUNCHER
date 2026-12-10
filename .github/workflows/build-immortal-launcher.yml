@@ -22,13 +22,22 @@ jobs:
           path: engine
           submodules: recursive
 
-      - uses: actions/setup-java@v4
+      - name: Install Java 8
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 8
+
+      - name: Install Java 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
 
       - name: Build APK
         working-directory: engine
+        env:
+          GRADLE_OPTS: -Dorg.gradle.java.installations.fromEnv=JAVA_HOME_8_X64
         run: |
           chmod +x gradlew
           ./gradlew :app_pojavlauncher:assembleDebug --console=plain
@@ -38,4 +47,5 @@ jobs:
         with:
           name: IMMORTAL-LAUNCHER-APK
           path: engine/app_pojavlauncher/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
           
